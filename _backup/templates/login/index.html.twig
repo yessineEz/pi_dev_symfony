@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Log in!{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: auto; margin-bottom: auto;">
+    <form method="post">
+        {% if error %}
+            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        {% if app.user %}
+            <div class="mb-4">
+                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}" class="link">Logout</a>
+            </div>
+        {% else %}
+            <h1>Bienvenue</h1>
+            <p class="subtitle">Connectez-vous à votre compte</p>
+
+            <div class="form-group">
+                <label for="username">Email</label>
+                <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <div class="mt-4 form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0;">
+                    <input type="checkbox" name="_remember_me"> Se souvenir de moi
+                </label>
+                <a href="{{ path('app_forgot_password_request') }}" class="link" style="font-size: 0.875rem;">Mot de passe oublié ?</a>
+            </div>
+
+            <button class="btn btn-primary mt-4" type="submit">
+                Se connecter
+            </button>
+            <p class="text-center mt-6" style="font-size: 0.875rem; color: var(--text-secondary);">
+                Vous n'avez pas de compte ? <a href="{{ path('app_register') }}" class="link">Inscrivez-vous</a>
+            </p>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

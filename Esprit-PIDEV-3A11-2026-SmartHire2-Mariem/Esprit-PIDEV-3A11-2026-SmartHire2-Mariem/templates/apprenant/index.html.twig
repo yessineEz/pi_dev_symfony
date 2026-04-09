@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Apprenants{% endblock %}
+
+{% block body %}
+    <div class="panel">
+        <div class="page-header">
+            <h1>Liste des apprenants</h1>
+            <div><a class="btn btn-secondary" href="{{ path('app_home') }}">Retour à l'accueil</a> <a class="btn btn-primary" href="{{ path('app_apprenant_new') }}">Nouvel apprenant</a></div>
+        </div>
+
+        <form method="get" class="filter-bar" id="apprenant-filter-form" action="{{ path('app_apprenant_index') }}">
+            <input type="text" name="q" value="{{ q }}" placeholder="Rechercher...">
+            <select name="sort">
+                <option value="nom" {{ sort == 'nom' ? 'selected' : '' }}>Nom</option>
+                <option value="prenom" {{ sort == 'prenom' ? 'selected' : '' }}>Prénom</option>
+                <option value="email" {{ sort == 'email' ? 'selected' : '' }}>Email</option>
+                <option value="statut" {{ sort == 'statut' ? 'selected' : '' }}>Statut</option>
+                <option value="dateDebut" {{ sort == 'dateDebut' ? 'selected' : '' }}>Date début</option>
+                <option value="dateFin" {{ sort == 'dateFin' ? 'selected' : '' }}>Date fin</option>
+            </select>
+            <select name="direction">
+                <option value="ASC" {{ direction == 'ASC' ? 'selected' : '' }}>ASC</option>
+                <option value="DESC" {{ direction == 'DESC' ? 'selected' : '' }}>DESC</option>
+            </select>
+        </form>
+
+        <table class="smart-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Email</th>
+                    <th>Statut</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Formation</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="apprenant-table-body">
+                {% include 'apprenant/_rows.html.twig' with {apprenants: apprenants} %}
+            </tbody>
+        </table>
+    </div>
+
+    
+{% endblock %}

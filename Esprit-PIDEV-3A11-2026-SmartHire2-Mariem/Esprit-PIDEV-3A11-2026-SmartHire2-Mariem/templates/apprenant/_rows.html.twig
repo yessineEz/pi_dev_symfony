@@ -1,0 +1,20 @@
+{% for apprenant in apprenants %}
+    <tr>
+        <td>{{ apprenant.nom }}</td>
+        <td>{{ apprenant.prenom }}</td>
+        <td>{{ apprenant.email }}</td>
+        <td>{{ apprenant.statut }}</td>
+        <td>{{ apprenant.dateDebut ? apprenant.dateDebut|date('Y-m-d') : '-' }}</td>
+        <td>{{ apprenant.dateFin ? apprenant.dateFin|date('Y-m-d') : '-' }}</td>
+        <td>{{ apprenant.formation ? apprenant.formation.titre : '-' }}</td>
+        <td>
+            <a class="btn btn-warning" href="{{ path('app_apprenant_edit', {id: apprenant.id}) }}">Modifier</a>
+            <form style="display:inline" method="post" action="{{ path('app_apprenant_delete', {id: apprenant.id}) }}" onsubmit="return confirm('Supprimer cet apprenant ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_apprenant_' ~ apprenant.id) }}">
+                <button class="btn btn-danger">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+{% else %}
+    <tr><td colspan="8">Aucun apprenant trouvé.</td></tr>
+{% endfor %}

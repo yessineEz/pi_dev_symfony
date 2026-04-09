@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}Candidats{% endblock %}
+{% block body %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1>Candidats (table réelle)</h1>
+        <a class="btn btn-primary" href="{{ path('app_candidat_new') }}">+ Nouveau candidat</a>
+    </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>CIN</th><th>Tél</th><th>Email</th><th>Statut</th><th>AI Score</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for candidat in candidats %}
+            <tr>
+                <td>{{ candidat.id }}</td>
+                <td>{{ candidat.nom }}</td>
+                <td>{{ candidat.prenom }}</td>
+                <td>{{ candidat.cin }}</td>
+                <td>{{ candidat.tel }}</td>
+                <td>{{ candidat.email }}</td>
+                <td>{{ candidat.statut }}</td>
+                <td>{{ candidat.aiScore }}</td>
+                <td class="actions">
+                    <a class="btn" href="{{ path('app_candidat_show', {'id': candidat.id}) }}">Voir</a>
+                    <a class="btn" href="{{ path('app_candidat_edit', {'id': candidat.id}) }}">Modifier</a>
+                    {{ include('candidat/_delete_form.html.twig') }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="9">Aucun candidat.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% endblock %}

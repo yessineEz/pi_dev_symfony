@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Recruitment Operations Dashboard{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root{--bg:#f1f5f9;--text:#0f172a;--sidebar:#123457;--sidebar2:#1f4670;--card:#ffffff;--primary:#3b82f6;--muted:#64748b;--border:#e2e8f0;--danger:#ef4444;--warn:#f59e0b}
+        [data-theme='dark']{--bg:#081230;--text:#e5e7eb;--sidebar:#102f52;--sidebar2:#1c3f68;--card:#182b4d;--primary:#3b82f6;--muted:#9bb2cf;--border:#213a62;--danger:#f87171;--warn:#fbbf24}
+        *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;overflow-x:hidden}
+        .topbar{height:74px;background:var(--card);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 22px}
+        .subtitle{color:var(--muted);margin-top:3px;font-size:14px}
+        .layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 74px)}
+        .sidebar{background:linear-gradient(180deg,var(--sidebar),var(--sidebar2));padding:20px;color:#fff}
+        .brand{font-size:46px;font-weight:700;margin-bottom:6px} .suite{opacity:.9;margin-bottom:24px;font-size:16px}
+        .navbtn{display:block;margin-bottom:12px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,#1f6cff,#4d8ff2);color:#fff;text-decoration:none;font-weight:700;font-size:16px}
+        .main{padding:16px 18px;max-width:100%;overflow:auto}
+        .card,.page-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 6px 16px rgba(0,0,0,.06)}
+        .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px} .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+        .toggle{width:58px;height:34px;border-radius:999px;background:#cbd5e1;position:relative;cursor:pointer;border:none}.toggle::after{content:'';position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+        [data-theme='dark'] .toggle{background:#3b82f6}[data-theme='dark'] .toggle::after{left:28px}
+        .flash{padding:10px 14px;border-radius:10px;margin-bottom:10px}.success{background:#dcfce7;color:#166534}.error{background:#fee2e2;color:#991b1b}
+        .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
+        table{border-collapse:collapse;width:100%;min-width:780px;background:var(--card)} th,td{border-bottom:1px solid var(--border);padding:.65rem;text-align:left;vertical-align:top}
+        th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:var(--card);z-index:1}
+        form input,form select,form textarea{width:100%;padding:.7rem .8rem;border:1px solid #2a4a77;border-radius:.9rem;background:#1b3054;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s}
+        form input:focus,form select:focus,form textarea:focus{border-color:#4d8ff2;box-shadow:0 0 0 3px rgba(77,143,242,.22)}
+        form input::placeholder,form textarea::placeholder{color:#8aa3c4}
+        form input:invalid,form select:invalid,form textarea:invalid{border-color:#d26b6b}
+        .form-panel{background:rgba(17,35,67,.55);border:1px solid #8ea2bd;border-radius:18px;padding:18px}
+        .form-grid{display:grid;grid-template-columns:minmax(220px,320px);gap:14px;max-width:420px}
+        .field-group label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+        .field-group small{display:block;color:var(--muted);margin-top:5px}
+        .page-title{display:flex;align-items:center;gap:14px;font-size:46px}
+        .actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+        .btn{display:inline-flex;align-items:center;gap:.35rem;padding:.65rem 1rem;border-radius:.8rem;border:1px solid var(--border);background:var(--card);color:var(--text);text-decoration:none;cursor:pointer}
+        .btn-primary{background:linear-gradient(90deg,#1f6cff,#4d8ff2);color:#fff;border:none}
+        .btn-warning{border-color:var(--warn);color:var(--warn)}
+        .btn-danger{border-color:var(--danger);color:var(--danger)}
+        h1,h2,h3{margin:0 0 10px}
+        h2{font-size:28px}
+        h3{font-size:20px}
+        @media (max-width:1100px){.layout{grid-template-columns:1fr}.sidebar{order:2}.main{order:1}.stats,.row{grid-template-columns:1fr}.brand{font-size:34px}.topbar{height:auto;padding:16px}}
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+    <div><h1 style="margin:0;font-size:34px">Recruitment Operations Dashboard</h1><div class="subtitle">Track candidates, offers, hires and interviews in one place</div></div>
+    <div style="display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px"><span>Role: ADMIN RH</span><span>Dark mode</span><button class="toggle" type="button" onclick="toggleTheme()"></button></div>
+</header>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">TalentFlow</div><div class="suite">Recruitment Management Suite</div><h3 style="font-size:28px">Navigation</h3>
+        <a class="navbtn" href="{{ path('app_dashboard') }}">📊 Dashboard</a>
+        <a class="navbtn" href="{{ path('app_offres_index') }}">💼 Offres d'emploi</a>
+        <a class="navbtn" href="{{ path('app_recruitments_index') }}">📂 Applications</a>
+        <a class="navbtn" href="{{ path('app_reunions_index') }}">🗓️ Réunions</a>
+    </aside>
+    <main class="main" id="page-content">
+        {% for m in app.flashes('success') %}<div class="flash success">{{ m }}</div>{% endfor %}
+        {% for m in app.flashes('error') %}<div class="flash error">{{ m }}</div>{% endfor %}
+        {% block body %}{% endblock %}
+    </main>
+</div>
+<script>(function(){const k='smarthire-theme';const s=localStorage.getItem(k)||'light';document.documentElement.setAttribute('data-theme',s);window.toggleTheme=function(){const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem(k,n);} })();</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

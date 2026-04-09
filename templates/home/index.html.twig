@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Smmart hire{% endblock %}
+
+{% block body %}
+<div class="home-container">
+{{ include('home/_sidebar.html.twig') }}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="glass-panel large" style="margin: 0; text-align: left; width: 100%;">
+            <h1 style="text-align: left; margin-bottom: 0.5rem;">Smmart hire</h1>
+            <p class="subtitle" style="text-align: left; margin-bottom: 2rem;">Bienvenue sur votre plateforme de gestion de talents.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                <div class="stat-card">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Simple</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Une interface intuitive conçue pour l'efficacité opérationnelle.</p>
+                </div>
+                <div class="stat-card">
+                    <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">Collaboratif</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Travaillez ensemble en temps réel sur vos recrutements.</p>
+                </div>
+                <div class="stat-card">
+                    <h3 style="color: var(--success); margin-bottom: 0.5rem;">Sécurisé</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Protection avancée de vos données et processus RH.</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 3rem; padding: 2rem; background: rgba(99, 102, 241, 0.05); border-radius: 16px; border: 1px dashed rgba(99, 102, 241, 0.3);">
+                <h3 style="margin-bottom: 1rem;">Prêt pour l'intégration</h3>
+                <p style="color: var(--text-secondary);">Utilisez la barre latérale pour accéder aux différents modules de votre projet. Cette page centrale servira de point d'ancrage pour toutes vos futures tâches.</p>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

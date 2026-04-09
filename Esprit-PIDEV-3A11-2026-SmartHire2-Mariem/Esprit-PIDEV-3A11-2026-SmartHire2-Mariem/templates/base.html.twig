@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Tableau de bord Recrutement{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>💼</text></svg>">
+
+        <script>
+            (function () {
+                try {
+                    if (localStorage.getItem('theme_mode') === 'dark') {
+                        document.documentElement.classList.add('dark-mode-init');
+                    }
+                } catch (e) {}
+            })();
+        </script>
+        {% block stylesheets %}
+            <style>
+                :root {
+                    --bg: #dfe3e9;
+                    --panel: #ffffff;
+                    --line: #d4dbe6;
+                    --text: #0f172a;
+                    --muted: #6b7280;
+                    --primary: #3b82f6;
+                    --danger: #ff5d7a;
+                    --warning: #f4b73f;
+                    --topbar: #ffffff;
+                    --sidebar: #234e80;
+                    --nav-start: #2f7dff;
+                    --nav-end: #5390ff;
+                    --nav-text: #ffffff;
+                }
+                html.dark-mode-init body, body.dark-mode {
+                    --bg: #06143a;
+                    --panel: #10264d;
+                    --line: #233e6b;
+                    --text: #e8efff;
+                    --muted: #98abd5;
+                    --topbar: #102b57;
+                    --sidebar: #102b57;
+                    --nav-start: #1b3f78;
+                    --nav-end: #1b3f78;
+                    --nav-text: #ffffff;
+                }
+
+                * { box-sizing: border-box; }
+                body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); }
+                .topbar { background: var(--topbar); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+                .topbar h1 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--text); }
+                .topbar small { display:block; color: var(--muted); margin-top: 2px; }
+                .topbar-right { display:flex; align-items:center; gap:14px; font-weight:600; font-size: 14px; color: var(--text); }
+                .toggle { width: 54px; height: 32px; background:#c2cfdf; border-radius: 20px; position: relative; border:none; cursor:pointer; }
+                .toggle::after { content:''; width:26px; height:26px; border-radius:50%; background:#fff; position:absolute; left:3px; top:3px; transition:.2s; }
+                body.dark-mode .toggle { background:#3b82f6; }
+                body.dark-mode .toggle::after { left:25px; }
+
+                .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 70px); }
+                .sidebar { background: var(--sidebar); padding: 18px; border-right: 1px solid var(--line); }
+                .brand { font-size: 26px; font-weight:800; margin: 0; color: #ffffff; }
+                .brand-sub { margin: 6px 0 20px; color: #dbe8ff; font-size: 14px; }
+                .sidebar h2 { margin: 0 0 12px; font-size: 18px; color: #ffffff; }
+                .nav-btn { display:block; text-decoration:none; margin-bottom:10px; padding:11px 13px; border-radius:14px; color:var(--nav-text); font-size:15px; font-weight:700; background: linear-gradient(90deg, var(--nav-start), var(--nav-end)); border:1px solid var(--line); }
+
+                .content { padding: 14px; background: var(--bg); }
+                .panel { background: var(--panel); border:1px solid var(--line); border-radius: 16px; padding: 14px; }
+                .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:12px; }
+                .page-header h1 { margin:0; font-size: 24px; color: var(--text); }
+
+                .filter-bar { display:grid; grid-template-columns: 1.3fr .7fr .4fr auto; gap:8px; margin: 10px 0 14px; }
+                .smart-table { width:100%; border-collapse: collapse; border:1px solid var(--line); border-radius: 12px; overflow: hidden; }
+                .smart-table th, .smart-table td { border-bottom:1px solid var(--line); padding:8px; text-align:left; font-size:13px; color: var(--text); }
+                .smart-table th { color: var(--muted); font-weight: 700; }
+
+                .btn { display:inline-block; padding:7px 11px; border-radius:11px; text-decoration:none; border:1px solid transparent; cursor:pointer; font-weight:700; background:transparent; color:#fff; font-size:13px; }
+                .btn-primary { background:var(--primary); }
+                .btn-secondary { border-color:var(--line); background:var(--panel); color: var(--text); }
+                .btn-danger { border-color:#d8617d; color:var(--danger); }
+                .btn-warning { border-color:#dfb64c; color:var(--warning); }
+
+                form > div { margin-bottom: 10px; }
+                label { display:block; margin-bottom:4px; font-weight:700; font-size:13px; color: var(--text); }
+                input, textarea, select { width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background: var(--panel); color: var(--text); font-size:13px; }
+                p,li,h2,h3 { color: var(--text); }
+                .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+                .card { background: var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; }
+                .card h3 { margin:0 0 6px; font-size:18px; }
+                .card p { margin:0; font-size:14px; }
+                .workflow { margin-top: 12px; }
+            </style>
+        {% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body>
+        <div class="topbar">
+            <div>
+                <h1>Tableau de bord Recrutement</h1>
+                <small>Suivi des candidats, offres, embauches et entretiens au même endroit</small>
+            </div>
+            <div class="topbar-right">
+                <span>Rôle : ADMIN RH</span>
+                <span>Mode sombre</span>
+                <button id="theme-toggle" class="toggle" aria-label="toggle dark mode" type="button"></button>
+            </div>
+        </div>
+
+        <div class="layout">
+            <aside class="sidebar">
+                <p class="brand">TalentFlow</p>
+                <p class="brand-sub">Suite de gestion du recrutement</p>
+                <h2>Navigation</h2>
+                <a class="nav-btn" href="{{ path('app_formation_index') }}">💼 Formations</a>
+                <a class="nav-btn" href="{{ path('app_apprenant_index') }}">📁 Apprenants</a>
+            </aside>
+
+            <main class="content">
+                {% block body %}{% endblock %}
+            </main>
+        </div>
+
+        
+        <script>
+            const themeKey = 'theme_mode';
+
+            function applyTheme() {
+                const saved = localStorage.getItem(themeKey);
+                document.body.classList.toggle('dark-mode', saved === 'dark');
+                document.documentElement.classList.toggle('dark-mode-init', saved === 'dark');
+            }
+
+            function initLiveFilter(formId, tbodyId) {
+                const form = document.getElementById(formId);
+                const tbody = document.getElementById(tbodyId);
+                if (!form || !tbody || form.dataset.bound === '1') return;
+                form.dataset.bound = '1';
+
+                let timer;
+                let controller;
+
+                const refresh = async () => {
+                    const params = new URLSearchParams(new FormData(form));
+                    const url = `${form.action}?${params.toString()}`;
+
+                    if (controller) controller.abort();
+                    controller = new AbortController();
+
+                    try {
+                        const response = await fetch(url, {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            signal: controller.signal,
+                        });
+                        tbody.innerHTML = await response.text();
+                    } catch (e) {
+                        if (e.name !== 'AbortError') {
+                            console.error('Erreur filtre dynamique', e);
+                        }
+                    }
+                };
+
+                form.addEventListener('input', () => {
+                    clearTimeout(timer);
+                    timer = setTimeout(refresh, 300);
+                });
+                form.addEventListener('change', refresh);
+            }
+
+            function bindToggle() {
+                const toggle = document.getElementById('theme-toggle');
+                if (!toggle) return;
+                toggle.onclick = () => {
+                    const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+                    localStorage.setItem(themeKey, next);
+                    applyTheme();
+                };
+            }
+
+            function initAppUi() {
+                applyTheme();
+                bindToggle();
+                initLiveFilter('formation-filter-form', 'formation-table-body');
+                initLiveFilter('apprenant-filter-form', 'apprenant-table-body');
+            }
+
+            document.addEventListener('DOMContentLoaded', initAppUi);
+            document.addEventListener('turbo:load', initAppUi);
+        </script>
+
+    </body>
+</html>

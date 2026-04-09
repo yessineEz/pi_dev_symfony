@@ -1,0 +1,273 @@
+{% extends 'base.html.twig' %}
+{% block title %}Table {{ table }}{% endblock %}
+
+{% block body %}
+{% set isApplications = table|lower == 'recrutement' %}
+<style>
+    .toolbar-input{border:1px solid #2f4f77;border-radius:12px;padding:10px 12px;background:#162a4a;color:#fff}
+    .toolbar-input:focus{outline:none;border-color:#4d8ff2;box-shadow:0 0 0 2px rgba(77,143,242,.25)}
+    .toolbar-select{border:1px solid #2f4f77;border-radius:12px;padding:10px 12px;background:#162a4a;color:#fff;min-width:140px}
+    .ai-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1200}
+    .ai-modal-content{width:min(760px,92vw);max-height:80vh;overflow:auto;background:#102747;border:1px solid #35598b;border-radius:16px;padding:18px;color:#fff}
+</style>
+<div class="card" style="padding:{{ isApplications ? '16px' : '14px' }};">
+    <h1 style="margin-top:0">{{ isApplications ? 'Gestion des Applications' : 'Gestion des ' ~ table|capitalize }}</h1>
+
+    {% if isApplications %}
+        <div class="status-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center;">
+            <strong style="margin-right:4px;">Status:</strong>
+            {% set statuses = ['Tous', 'Nouveau', 'Premier entretien', 'Deuxième entretien', 'Offre envoyée', 'Acceptée', 'Rejetée'] %}
+            {% for st in statuses %}
+                <button class="btn" style="border-radius:999px;padding:7px 14px;" type="button" onclick="filterByStatus('{{ st }}')">{{ st }}</button>
+            {% endfor %}
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr auto 1fr 1fr auto 1.2fr auto;gap:10px;align-items:center;margin-bottom:10px;">
+            <input id="searchInput" class="toolbar-input" placeholder="🔍 Rechercher une application..." oninput="filterRows()">
+            <span>Trier p...</span>
+            <select id="sortCol" class="toolbar-select" onchange="sortRows()">
+                {% set sortIndex = 0 %}
+                {% for col in columns %}
+                    {% if col.key != primaryKey %}<option value="{{ sortIndex }}">{{ col.key }}</option>{% set sortIndex = sortIndex + 1 %}{% endif %}
+                {% endfor %}
+            </select>
+            <select id="sortDir" class="toolbar-select" onchange="sortRows()"><option value="asc">Croissant</option><option value="desc">Décroissant</option></select>
+            <span>Grouper par off...</span>
+            <select id="offerFilter" class="toolbar-select" onchange="filterRows()">
+                <option value="">Toutes les offres</option>
+            </select>
+            <span>Résultats: <strong id="resultCount">{{ rows|length }}</strong></span>
+        </div>
+
+        <div class="actions" style="margin-bottom:10px;align-items:center">
+            <a class="btn btn-primary" href="{{ path(routeBase ~ '_new') }}">Nouvelle application</a>
+            <button class="btn btn-warning" type="button" onclick="goSelected('edit')">Modifier</button>
+            <button class="btn btn-danger" type="button" onclick="goSelected('delete')">Supprimer</button>
+            <button class="btn btn-primary" type="button" onclick="runTopFitIA()">Top Fit IA</button>
+            <button class="btn btn-primary" type="button" onclick="resetFilter()">Reset Filtre</button>
+        </div>
+    {% else %}
+        <div style="display:grid;grid-template-columns:2fr .5fr .7fr auto;gap:10px;align-items:center;margin-bottom:12px;">
+            <input id="searchInput" class="toolbar-input" placeholder="🔍 Rechercher..." oninput="filterRows()">
+            <span>Trier:</span>
+            <select id="sortCol" class="toolbar-select" onchange="sortRows()">
+                {% set sortIndex = 0 %}
+                {% for col in columns %}
+                    {% if col.key != primaryKey %}<option value="{{ sortIndex }}">{{ col.key }}</option>{% set sortIndex = sortIndex + 1 %}{% endif %}
+                {% endfor %}
+            </select>
+            <select id="sortDir" class="toolbar-select" onchange="sortRows()"><option value="asc">Croissant</option><option value="desc">Décroissant</option></select>
+        </div>
+
+        <div class="actions" style="margin-bottom:12px;align-items:center">
+            <a class="btn btn-primary" href="{{ path(routeBase ~ '_new') }}">Ajouter</a>
+            <button class="btn btn-warning" type="button" onclick="goSelected('edit')">Modifier</button>
+            <button class="btn btn-danger" type="button" onclick="goSelected('delete')">Supprimer</button>
+            <button class="btn" type="button" onclick="resetFilter()">Reset filtre</button>
+            <span class="muted" style="margin-left:auto">Résultats: <strong id="resultCount">{{ rows|length }}</strong></span>
+        </div>
+    {% endif %}
+
+    <div class="table-wrap"><table id="dataTable" style="{{ isApplications ? 'min-width:1500px' : '' }}">
+        <thead>
+            <tr>
+                {% for col in columns %}{% if col.key != primaryKey %}<th>{{ col.key|replace({'_':' '})|title }}</th>{% endif %}{% endfor %}
+                <th>{{ isApplications ? 'Actions' : 'Action' }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr data-id="{{ primaryKey and attribute(row, primaryKey) is defined ? attribute(row, primaryKey) : '' }}" data-token="{{ primaryKey and attribute(row, primaryKey) is defined ? csrf_token('delete_' ~ table ~ '_' ~ attribute(row, primaryKey)) : '' }}" onclick="selectRow(this)">
+                    {% for col in columns %}
+                        {% if col.key != primaryKey %}
+                            <td>{{ attribute(row, col.key) is null ? 'NULL' : attribute(row, col.key)|slice(0, 120) }}</td>
+                        {% endif %}
+                    {% endfor %}
+                    <td class="actions">
+                        {% if primaryKey and attribute(row, primaryKey) is defined %}
+                            <a class="btn btn-warning" href="{{ path(routeBase ~ '_edit', {'id': attribute(row, primaryKey)}) }}">Modifier</a>
+                            <form method="post" action="{{ path(routeBase ~ '_delete', {'id': attribute(row, primaryKey)}) }}" style="display:inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_' ~ table ~ '_' ~ attribute(row, primaryKey)) }}">
+                                <button class="btn btn-danger">Supprimer</button>
+                            </form>
+                        {% else %}
+                            <span class="muted">PK non détectée</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ columns|length }}">Aucune ligne.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    <form id="quickDeleteForm" method="post" style="display:none"></form>
+</div>
+
+<div id="aiResultModal" class="ai-modal" onclick="closeAiModal(event)">
+    <div class="ai-modal-content">
+        <h3 style="margin-top:0">Résultat Top Fit IA</h3>
+        <pre id="aiResultContent" style="white-space:pre-wrap;font-family:inherit"></pre>
+        <div class="actions" style="justify-content:flex-end"><button class="btn btn-primary" type="button" onclick="closeAiModal()">Fermer</button></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedRow = null;
+let activeStatus = 'Tous';
+let statusColumn = -1;
+let offerColumn = -1;
+const topFitToken = '{{ csrf_token('top_fit_ia') }}';
+
+function detectColumnIndexes(){
+  const headers = Array.from(document.querySelectorAll('#dataTable thead th')).map(h => h.innerText.toLowerCase().trim());
+  statusColumn = headers.findIndex(h => h.includes('statut') || h.includes('status'));
+  offerColumn = headers.findIndex(h => h.includes('offre'));
+}
+
+function hydrateOfferFilter(){
+  const offerSelect = document.getElementById('offerFilter');
+  if(!offerSelect || offerColumn < 0) return;
+  const offers = new Set();
+  document.querySelectorAll('#dataTable tbody tr').forEach(tr => {
+    const value = (tr.children[offerColumn]?.innerText || '').trim();
+    if(value) offers.add(value);
+  });
+  Array.from(offers).sort((a,b)=>a.localeCompare(b, undefined, {numeric:true})).forEach(offre => {
+    const opt = document.createElement('option');
+    opt.value = offre;
+    opt.textContent = offre;
+    offerSelect.appendChild(opt);
+  });
+}
+
+function selectRow(tr){
+  document.querySelectorAll('#dataTable tbody tr').forEach(r=>r.style.outline='none');
+  selectedRow = tr;
+  tr.style.outline='2px solid #3b82f6';
+}
+
+function filterByStatus(status){
+  activeStatus = status;
+  filterRows();
+}
+
+function filterRows(){
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const selectedOffer = document.getElementById('offerFilter')?.value || '';
+  let visible = 0;
+
+  document.querySelectorAll('#dataTable tbody tr').forEach(tr=>{
+    const text = tr.innerText.toLowerCase();
+    const statusValue = statusColumn >= 0 ? (tr.children[statusColumn]?.innerText || '').trim().toLowerCase() : '';
+    const offerValue = offerColumn >= 0 ? (tr.children[offerColumn]?.innerText || '').trim() : '';
+
+    const matchText = text.includes(q);
+    const matchStatus = (activeStatus === 'Tous') || statusValue.includes(activeStatus.toLowerCase());
+    const matchOffer = !selectedOffer || selectedOffer === offerValue;
+    const show = matchText && matchStatus && matchOffer;
+
+    tr.style.display = show ? '' : 'none';
+    if(show) visible++;
+  });
+
+  const rc = document.getElementById('resultCount');
+  if (rc) rc.innerText = visible;
+}
+
+function sortRows(){
+  const sortColEl = document.getElementById('sortCol');
+  const sortDirEl = document.getElementById('sortDir');
+  if(!sortColEl || !sortDirEl) return;
+
+  const col = parseInt(sortColEl.value,10);
+  const dir = sortDirEl.value;
+  const tbody = document.querySelector('#dataTable tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+
+  rows.sort((a,b)=>{
+    const av=(a.children[col]?.innerText||'').toLowerCase();
+    const bv=(b.children[col]?.innerText||'').toLowerCase();
+    return dir==='asc' ? av.localeCompare(bv,undefined,{numeric:true}) : bv.localeCompare(av,undefined,{numeric:true});
+  });
+
+  rows.forEach(r=>tbody.appendChild(r));
+}
+
+function resetFilter(){
+  const search = document.getElementById('searchInput');
+  if(search) search.value='';
+  const offer = document.getElementById('offerFilter');
+  if(offer) offer.value='';
+  activeStatus = 'Tous';
+  filterRows();
+}
+
+function goSelected(action){
+  if(!selectedRow){alert('Sélectionnez une ligne d\'abord.');return;}
+  const id=selectedRow.dataset.id;
+  if(!id){alert('PK non détectée pour cette table.');return;}
+  if(action==='edit') window.location.href='{{ path(routeBase ~ '_index') }}/'+id+'/edit';
+  else if(action==='delete'){
+    if(!confirm('Supprimer cette ligne ?')) return;
+    const form=document.getElementById('quickDeleteForm');
+    form.action='{{ path(routeBase ~ '_index') }}/'+id+'/delete';
+    form.innerHTML='<input type="hidden" name="_token" value="'+selectedRow.dataset.token+'">';
+    form.submit();
+  }
+}
+
+async function runTopFitIA(){
+  if (!confirm('Lancer l\'analyse IA des CV pour calculer le meilleur fit par offre ?')) {
+    return;
+  }
+
+  try {
+    const body = new URLSearchParams();
+    body.set('_token', topFitToken);
+
+    const response = await fetch('{{ topFitRoute ? path(topFitRoute) : '' }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body.toString(),
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      alert(data.message || 'Erreur lors du calcul IA.');
+      return;
+    }
+
+    const lines = (data.bestMatches || []).map(item =>
+      `• ${item.offre}: ${item.candidat} (${item.score}%)`
+    );
+
+    showAiModal(`${data.message}\n\nMeilleurs candidats par offre:\n${lines.join('\n') || 'Aucun résultat.'}`);
+  } catch (e) {
+    alert('Erreur réseau IA: ' + e.message);
+  }
+}
+
+function showAiModal(message){
+  const modal = document.getElementById('aiResultModal');
+  const content = document.getElementById('aiResultContent');
+  if(!modal || !content){
+    alert(message);
+    return;
+  }
+  content.innerText = message;
+  modal.style.display = 'flex';
+}
+
+function closeAiModal(event){
+  if(event && event.target && event.target.id !== 'aiResultModal'){ return; }
+  const modal = document.getElementById('aiResultModal');
+  if(modal){ modal.style.display = 'none'; }
+}
+
+detectColumnIndexes();
+hydrateOfferFilter();
+filterRows();
+</script>
+{% endblock %}

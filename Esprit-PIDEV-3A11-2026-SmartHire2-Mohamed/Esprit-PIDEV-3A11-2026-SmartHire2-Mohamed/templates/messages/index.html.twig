@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block title %}Messages{% endblock %}
+{% block body %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1>Messenger Messages</h1>
+        <a class="btn btn-primary" href="{{ path('app_messages_new') }}">+ Nouveau</a>
+    </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Queue</th><th>Created</th><th>Available</th><th>Delivered</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for message in messages %}
+            <tr>
+                <td>{{ message.id }}</td>
+                <td>{{ message.queueName }}</td>
+                <td>{{ message.createdAt ? message.createdAt|date('Y-m-d H:i') : '' }}</td>
+                <td>{{ message.availableAt ? message.availableAt|date('Y-m-d H:i') : '' }}</td>
+                <td>{{ message.deliveredAt ? message.deliveredAt|date('Y-m-d H:i') : '—' }}</td>
+                <td class="actions">
+                    <a class="btn" href="{{ path('app_messages_show', {'id': message.id}) }}">Voir</a>
+                    <a class="btn" href="{{ path('app_messages_edit', {'id': message.id}) }}">Modifier</a>
+                    {{ include('messages/_delete_form.html.twig') }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">Aucun message.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% endblock %}

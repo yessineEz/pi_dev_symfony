@@ -1,0 +1,19 @@
+{% for formation in formations %}
+    <tr>
+        <td>{{ formation.titre }}</td>
+        <td>{{ formation.description }}</td>
+        <td>{{ formation.duree }} h</td>
+        <td>{{ formation.niveau.value }}</td>
+        <td>{{ formation.categorie.value }}</td>
+        <td>{{ formation.certification ? 'Oui' : 'Non' }}</td>
+        <td>
+            <a class="btn btn-warning" href="{{ path('app_formation_edit', {id: formation.id}) }}">Modifier</a>
+            <form style="display:inline" method="post" action="{{ path('app_formation_delete', {id: formation.id}) }}" onsubmit="return confirm('Supprimer cette formation ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_formation_' ~ formation.id) }}">
+                <button class="btn btn-danger">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+{% else %}
+    <tr><td colspan="7">Aucune formation trouvée.</td></tr>
+{% endfor %}

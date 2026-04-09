@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Welcome | Recruitment Operations Dashboard{% endblock %}
+{% block body %}
+    <h2 style="font-size:30px;margin:6px 0 10px">Welcome back, HR Team 👋</h2>
+    <p style="font-size:16px;color:var(--muted)">Choose a module from the left to start managing the full recruitment lifecycle.</p>
+
+    <section class="row" style="margin-top:14px">
+        <article class="card"><h3>Candidate Pipeline</h3><h2>Organize profiles, contacts and CVs</h2></article>
+        <article class="card"><h3>Open Positions</h3><h2>Centralize offers and required skills</h2></article>
+        <article class="card"><h3>Hiring Decisions</h3><h2>Convert top candidates faster</h2></article>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+        <h2>Recommended workflow</h2>
+        <ol style="font-size:16px;line-height:1.6">
+            <li>Create or review open offers.</li>
+            <li>Receive applications from job offers.</li>
+            <li>Update statuses, generate interviews and send offers.</li>
+        </ol>
+        <a class="navbtn" style="display:inline-block;width:auto;padding:10px 14px;font-size:15px" href="{{ path('app_dashboard') }}">Open advanced dashboard</a>
+    </section>
+{% endblock %}

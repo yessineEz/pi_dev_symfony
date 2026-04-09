@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ mode == 'new' ? 'Ajouter' : 'Modifier' }} {{ table }}{% endblock %}
+{% block body %}
+{% set labels = {
+    nomoffre: 'Nom',
+    type: 'Type',
+    competences: 'Compétences',
+    salaire: 'Salaire',
+    idoffre: 'Offre',
+    nom: 'Nom',
+    prenom: 'Prénom',
+    cin: 'CIN',
+    tel: 'Téléphone',
+    email: 'Email',
+    adresse: 'Adresse',
+    cv: 'CV',
+    statut: 'Statut',
+    idrh: 'ID RH',
+    idcandidat: 'ID Candidat',
+    date: 'Date et heure',
+    link: 'Lien de réunion'
+} %}
+<div>
+    <h1 class="page-title">{{ mode == 'new' ? 'Nouvel enregistrement' : 'Modifier' }} {{ table }}</h1>
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-panel">
+        <div class="form-grid">
+            {% for col in columns %}
+            {% set requiredField = table in ['offre', 'recrutement', 'reunion'] %}
+            {% if not (mode == 'new' and col.autoincrement) and col.key != primaryKey %}
+                <div class="field-group">
+                <label for="{{ col.key }}">{{ labels[col.key]|default(col.key|capitalize) }}</label>
+                {% if table == 'offre' and col.key == 'type' %}
+                    <select id="{{ col.key }}" name="{{ col.key }}" {{ requiredField ? 'required' : '' }}>
+                        <option value="">-- Choisir --</option>
+                        <option value="JUNIOR" {% if attribute(row, col.key)|default('') == 'JUNIOR' %}selected{% endif %}>JUNIOR</option>
+                        <option value="SENIOR" {% if attribute(row, col.key)|default('') == 'SENIOR' %}selected{% endif %}>SENIOR</option>
+                    </select>
+                {% elseif table == 'recrutement' and col.key == 'idoffre' %}
+                    <select id="{{ col.key }}" name="{{ col.key }}" {{ requiredField ? 'required' : '' }}>
+                        <option value="">-- Choisir une offre --</option>
+                        {% for offre in offerOptions|default([]) %}
+                            <option value="{{ offre.idOffre }}" {% if attribute(row, col.key)|default('') == offre.idOffre %}selected{% endif %}>{{ offre.nomOffre }}</option>
+                        {% endfor %}
+                    </select>
+                {% elseif table == 'recrutement' and col.key == 'statut' %}
+                    <select id="{{ col.key }}" name="{{ col.key }}" {{ requiredField ? 'required' : '' }}>
+                        {% for st in ['Nouveau', 'Premier entretien', 'Deuxième entretien', 'Offre envoyée', 'Acceptée', 'Rejetée'] %}
+                            <option value="{{ st }}" {% if attribute(row, col.key)|default('Nouveau') == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                {% elseif table == 'reunion' and col.key == 'idcandidat' %}
+                    <select id="{{ col.key }}" name="{{ col.key }}" {{ requiredField ? 'required' : '' }}>
+                        <option value="">-- Choisir un candidat --</option>
+                        {% for candidate in candidateOptions|default([]) %}
+                            <option value="{{ candidate.idCandidat }}" {% if attribute(row, col.key)|default('') == candidate.idCandidat %}selected{% endif %}>
+                                {{ candidate.fullName }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% elseif table == 'reunion' and col.key == 'link' %}
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input id="{{ col.key }}" name="{{ col.key }}" type="url" placeholder="https://meet.jit.si/..." value="{{ attribute(row, col.key)|default('') }}" {{ requiredField or col.notnull ? 'required' : '' }}>
+                        <button class="btn btn-primary" type="button" onclick="generateJitsiLink()">Générer lien</button>
+                    </div>
+                {% elseif table == 'recrutement' and col.key == 'cv' %}
+                    <input type="file" id="{{ col.key }}" name="{{ col.key }}" accept=".pdf,.doc,.docx,.txt" {{ (mode == 'new' or attribute(row, col.key)|default('') == '') ? 'required' : '' }}>
+                    {% if mode == 'edit' and attribute(row, col.key)|default('') %}
+                        <small>CV actuel: {{ attribute(row, col.key) }}</small>
+                    {% endif %}
+                {% elseif col.type in ['text'] %}
+                    <textarea id="{{ col.key }}" name="{{ col.key }}" {{ requiredField ? 'required' : '' }}>{{ attribute(row, col.key)|default('') }}</textarea>
+                {% elseif col.type in ['datetime','datetimetz'] %}
+                    <input type="datetime-local" id="{{ col.key }}" name="{{ col.key }}" value="{{ attribute(row, col.key)|default('')|replace({' ': 'T'})|slice(0,16) }}" {{ requiredField ? 'required' : '' }}>
+                {% elseif col.type == 'date' %}
+                    <input type="date" id="{{ col.key }}" name="{{ col.key }}" value="{{ attribute(row, col.key)|default('')|slice(0,10) }}" {{ requiredField ? 'required' : '' }}>
+                {% elseif table == 'recrutement' and col.key in ['cin', 'tel'] %}
+                    <input type="text" id="{{ col.key }}" name="{{ col.key }}" value="{{ attribute(row, col.key)|default('') }}" pattern="\d{8}" maxlength="8" inputmode="numeric" {{ requiredField ? 'required' : '' }}>
+                {% elseif col.type in ['integer','bigint','smallint'] %}
+                    <input type="number" id="{{ col.key }}" name="{{ col.key }}" min="1" value="{{ attribute(row, col.key)|default('') }}" {{ requiredField or col.notnull ? 'required' : '' }}>
+                {% elseif col.key == 'email' %}
+                    <input type="email" id="{{ col.key }}" name="{{ col.key }}" value="{{ attribute(row, col.key)|default('') }}" {{ requiredField or col.notnull ? 'required' : '' }}>
+                {% else %}
+                    <input id="{{ col.key }}" name="{{ col.key }}"
+                        value="{{ attribute(row, col.key)|default('') }}"
+                        {% if col.key in ['nom', 'prenom'] %}pattern="[A-Za-zÀ-ÿ\\-\\s]{2,}" minlength="2"{% endif %}
+                        {% if col.key == 'nomoffre' %}pattern="(?=.*[A-Za-zÀ-ÿ])[A-Za-zÀ-ÿ0-9\\-\\s]{3,255}" minlength="3" maxlength="255"{% endif %}
+                        {% if col.key == 'competences' %}pattern="(?=.*[A-Za-zÀ-ÿ])[A-Za-zÀ-ÿ0-9,\\.\\-\\s]{3,255}" minlength="3" maxlength="255"{% endif %}
+                        {% if col.key == 'adresse' %}minlength="5" maxlength="255"{% endif %}
+                        {% if col.key == 'link' %}type="url" placeholder="https://..."{% endif %}
+                        {{ requiredField or col.notnull ? 'required' : '' }}>
+                {% endif %}
+                </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        </div>
+        <div class="actions" style="margin-top:1rem;">
+            <button class="btn btn-primary">{{ mode == 'new' ? 'Enregistrer' : 'Mettre à jour' }}</button>
+            <a class="btn" href="{{ path(routeBase ~ '_index') }}">Retour</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if table == 'reunion' %}
+<script>
+function generateJitsiLink(){
+  const input = document.getElementById('link');
+  if(!input) return;
+  const room = 'SmartHire-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  input.value = 'https://meet.jit.si/' + room;
+}
+</script>
+{% endif %}
+{% endblock %}

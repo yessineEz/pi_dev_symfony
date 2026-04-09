@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Utilisateur - Admin{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: 2rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ path('app_admin_dashboard') }}" class="link" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; margin-bottom: 1rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Retour au Dashboard
+        </a>
+        <h1>Modifier l'utilisateur</h1>
+        <p class="subtitle">Mise à jour des informations de {{ user.prenom }} {{ user.nom }}</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; gap: 1rem;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.1); overflow: hidden; background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center;">
+                {% if user.img %}
+                    <img src="{{ asset('uploads/profile/' ~ user.img) }}" alt="Photo de profil" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                {% endif %}
+            </div>
+            <label for="photo" class="link" style="cursor: pointer; font-size: 0.85rem;">Modifier la photo</label>
+            <input type="file" id="photo" name="photo" style="display: none;">
+        </div>
+
+        <div class="form-group">
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" name="prenom" class="form-control" value="{{ user.prenom }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" class="form-control" value="{{ user.nom }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="role">Rôle</label>
+            <select id="role" name="role" class="form-control" style="background: rgba(255, 255, 255, 0.05); color: white;">
+                <option value="utilisateur" {% if user.role == 'utilisateur' %}selected{% endif %}>Utilisateur</option>
+                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Administrateur</option>
+                <option value="rh" {% if user.role == 'rh' %}selected{% endif %}>Ressources Humaines</option>
+            </select>
+        </div>
+
+        <div class="mt-8">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Enregistrer les modifications
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

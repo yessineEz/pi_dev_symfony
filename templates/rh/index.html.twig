@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard RH - DevProject{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h1>Tableau de bord RH</h1>
+            <p class="subtitle">Gestion des ressources humaines</p>
+        </div>
+        <div class="badge" style="background: rgba(var(--primary-rgb), 0.1); color: var(--primary); padding: 0.5rem 1rem; border-radius: 50px;">
+            Espace RH
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div style="padding: 1.5rem; background: rgba(255, 255, 255, 0.05); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <h3>Recrutement</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">3 postes ouverts à pourvoir ce mois.</p>
+            <button class="link">Voir les candidatures →</button>
+        </div>
+        <div style="padding: 1.5rem; background: rgba(255, 255, 255, 0.05); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <h3>Employés</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">56 collaborateurs dans l'entreprise.</p>
+            <button class="link">Annuaire interne →</button>
+        </div>
+        <div style="padding: 1.5rem; background: rgba(255, 255, 255, 0.05); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <h3>Congés</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">12 demandes en attente de validation.</p>
+            <button class="link">Gérer les absences →</button>
+        </div>
+    </div>
+
+    <div style="background: rgba(255, 255, 255, 0.02); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.05); padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3>Dernières activités</h3>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Mise à jour il y a 5 min</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border-radius: 8px;">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary);"></div>
+                <div style="flex: 1;">Nouveau contrat signé : <span style="color: white">Jean Dupont</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Aujourd'hui</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border-radius: 8px;">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></div>
+                <div style="flex: 1;">Entretien annuel prévu : <span style="color: white">Marie Curie</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Demain</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

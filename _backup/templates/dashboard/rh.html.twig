@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}RH Dashboard{% endblock %}
+
+{% block body %}
+<div class="glass-panel large">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+        <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(236, 72, 153, 0.2); display: flex; align-items: center; justify-content: center; color: var(--secondary);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div>
+            <h1 style="text-align: left; margin: 0; background: none; -webkit-text-fill-color: var(--text-primary);">Ressources Humaines</h1>
+            <p style="margin: 0; color: var(--text-secondary);">Gérez le personnel et les candidatures</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <h3 style="color: var(--text-secondary); font-size: 0.875rem; text-transform: uppercase;">Employés Actifs</h3>
+            <div class="stat-value" style="background: linear-gradient(135deg, var(--secondary) 0%, #f472b6 100%); -webkit-background-clip: text;">342</div>
+            <p style="color: var(--success); font-size: 0.875rem; margin-top: 0.5rem;">+5 recrues</p>
+        </div>
+        <div class="stat-card">
+            <h3 style="color: var(--text-secondary); font-size: 0.875rem; text-transform: uppercase;">Congés en attente</h3>
+            <div class="stat-value" style="background: linear-gradient(135deg, var(--secondary) 0%, #f472b6 100%); -webkit-background-clip: text;">12</div>
+            <p style="color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem;">Action requise</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

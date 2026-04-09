@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Détail message{% endblock %}
+{% block body %}
+<div class="page-card">
+    <h1>Message #{{ message.id }}</h1>
+    <table><tbody>
+        <tr><th>Queue</th><td>{{ message.queueName }}</td></tr>
+        <tr><th>Body</th><td><pre style="white-space:pre-wrap;">{{ message.body }}</pre></td></tr>
+        <tr><th>Headers</th><td><pre style="white-space:pre-wrap;">{{ message.headers }}</pre></td></tr>
+        <tr><th>Created</th><td>{{ message.createdAt ? message.createdAt|date('Y-m-d H:i:s') : '' }}</td></tr>
+        <tr><th>Available</th><td>{{ message.availableAt ? message.availableAt|date('Y-m-d H:i:s') : '' }}</td></tr>
+        <tr><th>Delivered</th><td>{{ message.deliveredAt ? message.deliveredAt|date('Y-m-d H:i:s') : '—' }}</td></tr>
+    </tbody></table>
+    <div class="actions" style="margin-top:1rem;">
+        <a class="btn" href="{{ path('app_messages_edit', {'id': message.id}) }}">Modifier</a>
+        {{ include('messages/_delete_form.html.twig') }}
+    </div>
+</div>
+{% endblock %}

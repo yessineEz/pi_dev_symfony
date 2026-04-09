@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+    #page-content{overflow:hidden}
+    #dashboard-export-area{height:calc(100vh - 112px);display:flex;flex-direction:column;gap:10px}
+    .dashboard-title{font-size:32px;line-height:1.1;margin:0;color:#fff;font-weight:800;letter-spacing:.2px}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .metric-number{font-size:36px;font-weight:800;color:#73a8ff;line-height:1;margin-top:4px}
+    .split-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+    .split-main{display:grid;grid-template-columns:2fr 1fr;gap:10px;min-height:0;flex:1}
+    .chart-wrap{height:180px;position:relative}
+    .chart-wrap canvas{height:100% !important;width:100% !important}
+    .actions-panel .btn{width:100%;justify-content:center;font-size:15px;padding:10px 12px;border-radius:12px}
+    @media (max-width:1400px){
+        #page-content{overflow:auto}
+        #dashboard-export-area{height:auto}
+        .dashboard-title{font-size:26px}
+        .metric-number{font-size:30px}
+        .stats-grid,.split-two,.split-main{grid-template-columns:1fr}
+        .actions-panel .btn{width:100%}
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div id="dashboard-export-area">
+    <h2 class="dashboard-title">Dashboard Exécutif</h2>
+
+    <section class="stats-grid">
+        <article class="card">
+            <h3>Candidats</h3>
+            <div class="metric-number">{{ counts.candidats }}</div>
+        </article>
+        <article class="card">
+            <h3>Offres</h3>
+            <div class="metric-number">{{ counts.offres }}</div>
+        </article>
+        <article class="card">
+            <h3>Recrutements</h3>
+            <div class="metric-number">{{ counts.recrutements }}</div>
+        </article>
+        <article class="card">
+            <h3>Réunions</h3>
+            <div class="metric-number">{{ counts.reunions }}</div>
+        </article>
+    </section>
+
+    <section class="split-two">
+        <article class="card">
+            <h2>Statistique des offres par type</h2>
+            <div class="chart-wrap"><canvas id="offersTypeChart"></canvas></div>
+        </article>
+        <article class="card">
+            <h2>Applications par statut</h2>
+            <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+        </article>
+    </section>
+
+    <section class="split-main">
+        <article class="card">
+            <h2>Applications par offre</h2>
+            <div class="chart-wrap"><canvas id="appsPerOffreChart"></canvas></div>
+        </article>
+        <article class="card actions-panel">
+            <h2>Actions</h2>
+            <button class="btn btn-primary" type="button" onclick="exportDashboardPdf()">Exporter rapport PDF</button>
+            <button class="btn btn-primary" type="button" onclick="location.reload()" style="margin-top:10px">Rafraîchir dashboard</button>
+        </article>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const offersTypeLabels = {{ offreTypeLabels|json_encode|raw }};
+const offersTypeValues = {{ offreTypeValues|json_encode|raw }};
+const statusLabels = {{ statusLabels|json_encode|raw }};
+const statusValues = {{ statusValues|json_encode|raw }};
+const appsLabels = {{ appsLabels|json_encode|raw }};
+const appsValues = {{ appsValues|json_encode|raw }};
+
+const pieOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  layout: { padding: 12 },
+  plugins: {
+    legend: {
+      position: 'chartArea',
+      align: 'end',
+      labels: {
+        color: '#e5e7eb',
+        font: { size: 14 },
+        usePointStyle: true,
+      }
+    }
+  }
+};
+
+new Chart(document.getElementById('offersTypeChart'), {
+  type: 'pie',
+  data: {
+    labels: offersTypeLabels,
+    datasets: [{
+      data: offersTypeValues,
+      backgroundColor: ['#eb5e28', '#f0a623', '#58a6ff', '#8b5cf6'],
+      borderColor: '#dbe7ff',
+      borderWidth: 2
+    }]
+  },
+  options: pieOptions,
+});
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'pie',
+  data: {
+    labels: statusLabels,
+    datasets: [{
+      data: statusValues,
+      backgroundColor: ['#4facfe', '#eb5e28', '#57b65f', '#f5a623', '#9b59b6'],
+      borderColor: '#dbe7ff',
+      borderWidth: 2
+    }]
+  },
+  options: pieOptions,
+});
+
+new Chart(document.getElementById('appsPerOffreChart'), {
+  type: 'bar',
+  data: {
+    labels: appsLabels,
+    datasets: [{
+      label: 'Applications',
+      data: appsValues,
+      backgroundColor: '#ef642f',
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: { color: '#cfe0ff', font: { size: 13 } },
+        grid: { color: 'rgba(207, 224, 255, 0.2)' },
+        title: { display: true, text: 'Applications', color: '#e5e7eb', font: { size: 16, weight: '700' } }
+      },
+      x: {
+        ticks: { color: '#cfe0ff', font: { size: 12 } },
+        grid: { color: 'rgba(207, 224, 255, 0.15)' },
+        title: { display: true, text: 'Offre', color: '#e5e7eb', font: { size: 16, weight: '700' } }
+      }
+    },
+    plugins: {
+      legend: { display: false },
+    }
+  }
+});
+
+async function exportDashboardPdf() {
+    const node = document.getElementById('dashboard-export-area');
+    const canvas = await html2canvas(node, {
+        scale: 2,
+        backgroundColor: getComputedStyle(document.body).backgroundColor,
+    });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('l', 'mm', 'a4');
+    const width = 297;
+    const height = (canvas.height * width) / canvas.width;
+
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 5, width, height);
+    pdf.save('dashboard-recrutement.pdf');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Tables DB{% endblock %}
+{% block body %}
+<div class="page-card">
+    <h1>Gestion RH (MVC)</h1>
+    <p class="muted">Accès direct aux modules métiers.</p>
+    <div class="grid" style="display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px">
+        <article class="home-card">
+            <h3>Offres</h3>
+            <a class="btn btn-primary" href="{{ path('app_offres_index') }}">Ouvrir</a>
+        </article>
+        <article class="home-card">
+            <h3>Applications</h3>
+            <a class="btn btn-primary" href="{{ path('app_recruitments_index') }}">Ouvrir</a>
+        </article>
+        <article class="home-card">
+            <h3>Réunions</h3>
+            <a class="btn btn-primary" href="{{ path('app_reunions_index') }}">Ouvrir</a>
+        </article>
+    </div>
+</div>
+{% endblock %}

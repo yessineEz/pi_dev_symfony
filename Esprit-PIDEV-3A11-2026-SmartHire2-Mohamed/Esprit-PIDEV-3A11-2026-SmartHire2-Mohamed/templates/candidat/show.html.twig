@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Détail candidat{% endblock %}
+{% block body %}
+<div class="page-card">
+    <h1>{{ candidat.nom }} {{ candidat.prenom }}</h1>
+    <table><tbody>
+        <tr><th>ID</th><td>{{ candidat.id }}</td></tr>
+        <tr><th>CIN</th><td>{{ candidat.cin }}</td></tr>
+        <tr><th>Téléphone</th><td>{{ candidat.tel }}</td></tr>
+        <tr><th>Email</th><td>{{ candidat.email }}</td></tr>
+        <tr><th>Adresse</th><td>{{ candidat.adresse }}</td></tr>
+        <tr><th>CV</th><td>{{ candidat.cv }}</td></tr>
+        <tr><th>AI analyse</th><td><pre style="white-space:pre-wrap;">{{ candidat.aiAnalyse }}</pre></td></tr>
+        <tr><th>AI score</th><td>{{ candidat.aiScore }}</td></tr>
+        <tr><th>Statut</th><td>{{ candidat.statut }}</td></tr>
+    </tbody></table>
+    <div class="actions" style="margin-top:1rem;">
+        <a class="btn" href="{{ path('app_candidat_edit', {'id': candidat.id}) }}">Modifier</a>
+        {{ include('candidat/_delete_form.html.twig') }}
+    </div>
+</div>
+{% endblock %}

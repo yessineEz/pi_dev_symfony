@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau mot de passe{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: auto; margin-bottom: auto;">
+    <h1>Nouveau mot de passe</h1>
+    <p class="subtitle">Sécurisez votre compte avec un nouveau mot de passe</p>
+
+    {{ form_start(resetForm) }}
+        <div class="form-group">
+            {{ form_label(resetForm.plainPassword, 'Nouveau mot de passe') }}
+            {{ form_widget(resetForm.plainPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
+            <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ form_errors(resetForm.plainPassword) }}
+            </div>
+        </div>
+        <button class="btn btn-primary mt-4" type="submit">Réinitialiser le mot de passe</button>
+    {{ form_end(resetForm) }}
+</div>
+{% endblock %}

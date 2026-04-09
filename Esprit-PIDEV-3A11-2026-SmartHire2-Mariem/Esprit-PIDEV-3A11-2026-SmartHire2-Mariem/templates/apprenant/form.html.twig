@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <div class="panel">
+        <h1>{{ title }}</h1>
+
+        {{ form_start(form, {attr: {id: 'apprenant-form'}}) }}
+            <div>
+                {{ form_label(form.nom) }}
+                {{ form_widget(form.nom) }}
+            </div>
+            <div>
+                {{ form_label(form.prenom) }}
+                {{ form_widget(form.prenom) }}
+            </div>
+            <div>
+                {{ form_label(form.email) }}
+                {{ form_widget(form.email) }}
+            </div>
+            <div>
+                {{ form_label(form.statut) }}
+                {{ form_widget(form.statut) }}
+            </div>
+            <div>
+                {{ form_label(form.dateDebut) }}
+                {{ form_widget(form.dateDebut) }}
+            </div>
+            <div>
+                {{ form_label(form.dateFin) }}
+                {{ form_widget(form.dateFin) }}
+            </div>
+            <div>
+                {{ form_label(form.formation) }}
+                {{ form_widget(form.formation) }}
+            </div>
+            <button class="btn btn-primary">Enregistrer</button>
+            <a class="btn btn-secondary" href="{{ path('app_home') }}">Retour à l'accueil</a> <a class="btn btn-secondary" href="{{ path('app_apprenant_index') }}">Retour liste</a>
+        {{ form_end(form) }}
+
+        {% set backendErrors = [] %}
+        {% for error in form.vars.errors %}
+            {% set backendErrors = backendErrors|merge([error.message]) %}
+        {% endfor %}
+        {% for child in form %}
+            {% for error in child.vars.errors %}
+                {% set backendErrors = backendErrors|merge([error.message]) %}
+            {% endfor %}
+        {% endfor %}
+
+        <script>
+            document.getElementById('apprenant-form').addEventListener('submit', function (e) {
+                const dateDebut = document.getElementById('{{ form.dateDebut.vars.id }}');
+                const dateFin = document.getElementById('{{ form.dateFin.vars.id }}');
+
+                const nomInput = document.getElementById('{{ form.nom.vars.id }}');
+                const prenomInput = document.getElementById('{{ form.prenom.vars.id }}');
+                const regexNom = /^[A-Za-zÀ-ÿ\s'-]+$/;
+
+                if (nomInput.value && !regexNom.test(nomInput.value)) {
+                    e.preventDefault();
+                    alert('Le nom doit contenir uniquement des lettres.');
+                    return;
+                }
+
+                if (prenomInput.value && !regexNom.test(prenomInput.value)) {
+                    e.preventDefault();
+                    alert('Le prénom doit contenir uniquement des lettres.');
+                    return;
+                }
+
+                if (dateDebut.value && dateFin.value && dateFin.value < dateDebut.value) {
+                    e.preventDefault();
+                    alert('La date de fin doit être supérieure ou égale à la date de début.');
+                    return;
+                }
+
+                if (!this.checkValidity()) {
+                    e.preventDefault();
+
+                    const invalidField = this.querySelector(':invalid');
+                    if (!invalidField) {
+                        alert('Veuillez corriger les erreurs de saisie.');
+                        return;
+                    }
+
+                    const validity = invalidField.validity;
+                    let message = 'Veuillez corriger les erreurs de saisie.';
+
+                    if (validity.valueMissing) {
+                        message = invalidField.dataset.errorRequired || 'Veuillez remplir tous les champs obligatoires.';
+                    } else if (validity.patternMismatch) {
+                        message = invalidField.dataset.errorPattern || invalidField.title || 'Format invalide.';
+                    } else if (validity.typeMismatch) {
+                        message = invalidField.dataset.errorType || 'Email invalide.';
+                    } else {
+                        message = invalidField.validationMessage;
+                    }
+
+                    alert(message);
+                }
+            });
+
+            const backendErrors = {{ backendErrors|json_encode|raw }};
+            if (backendErrors.length > 0) {
+                alert(backendErrors.join('\n'));
+            }
+        </script>
+    </div>
+{% endblock %}

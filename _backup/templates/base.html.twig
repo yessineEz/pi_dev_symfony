@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Gestion Utilisateurs{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {% block stylesheets %}{% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body>
+        {% if app.user %}
+        <header>
+            <a href="#" class="brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                DevProject
+            </a>
+            <div class="nav-links">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin_dashboard') }}" class="link">Admin</a>
+                {% endif %}
+                {% if is_granted('ROLE_RH') %}
+                    <a href="{{ path('app_rh_dashboard') }}" class="link">RH</a>
+                {% endif %}
+                <a href="{{ path('app_profile') }}" class="link">Profil ({{ app.user.prenom }})</a>
+                <a href="{{ path('app_logout') }}" class="btn btn-secondary" style="padding: 0.4rem 1rem;">Déconnexion</a>
+            </div>
+        </header>
+        {% endif %}
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" style="max-width: 480px; width: 100%; margin: 1rem auto; position: absolute; top: 1rem; left: 0; right: 0; z-index: 50;">
+                {{ message }}
+            </div>
+        {% endfor %}
+        
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger" style="max-width: 480px; width: 100%; margin: 1rem auto; position: absolute; top: 1rem; left: 0; right: 0; z-index: 50;">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </body>
+</html>

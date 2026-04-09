@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formations{% endblock %}
+
+{% block body %}
+    <div class="panel">
+        <div class="page-header">
+            <h1>Liste des formations</h1>
+            <div><a class="btn btn-secondary" href="{{ path('app_home') }}">Retour à l'accueil</a> <a class="btn btn-primary" href="{{ path('app_formation_new') }}">Nouvelle formation</a></div>
+        </div>
+
+        <form method="get" class="filter-bar" id="formation-filter-form" action="{{ path('app_formation_index') }}">
+            <input type="text" name="q" value="{{ q }}" placeholder="Rechercher...">
+            <select name="sort">
+                <option value="titre" {{ sort == 'titre' ? 'selected' : '' }}>Titre</option>
+                <option value="duree" {{ sort == 'duree' ? 'selected' : '' }}>Durée</option>
+                <option value="niveau" {{ sort == 'niveau' ? 'selected' : '' }}>Niveau</option>
+                <option value="categorie" {{ sort == 'categorie' ? 'selected' : '' }}>Catégorie</option>
+                <option value="certification" {{ sort == 'certification' ? 'selected' : '' }}>Certification</option>
+            </select>
+            <select name="direction">
+                <option value="ASC" {{ direction == 'ASC' ? 'selected' : '' }}>ASC</option>
+                <option value="DESC" {{ direction == 'DESC' ? 'selected' : '' }}>DESC</option>
+            </select>
+        </form>
+
+        <table class="smart-table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Description</th>
+                    <th>Durée</th>
+                    <th>Niveau</th>
+                    <th>Catégorie</th>
+                    <th>Certification</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="formation-table-body">
+                {% include 'formation/_rows.html.twig' with {formations: formations} %}
+            </tbody>
+        </table>
+    </div>
+
+    
+{% endblock %}

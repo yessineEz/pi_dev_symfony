@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: 2rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+    <h1>Mon Profil</h1>
+    <p class="subtitle">Gérez vos informations personnelles</p>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <form action="{{ path('app_profile_edit') }}" method="POST" enctype="multipart/form-data">
+        <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; gap: 1rem;">
+            <div style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.1); overflow: hidden; background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center;">
+                {% if user.img %}
+                    <img src="{{ asset('uploads/profile/' ~ user.img) }}" alt="Photo de profil" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                {% endif %}
+            </div>
+            <label for="photo" class="link" style="cursor: pointer; font-size: 0.85rem;">Changer la photo</label>
+            <input type="file" id="photo" name="photo" style="display: none;" onchange="this.form.submit()">
+        </div>
+
+        <div class="form-group">
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" name="prenom" class="form-control" value="{{ user.prenom }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" class="form-control" value="{{ user.nom }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required>
+        </div>
+
+        <div class="mt-6" style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">
+                Enregistrer les modifications
+            </button>
+            <a href="{{ path('app_logout') }}" class="btn" style="background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(255, 255, 255, 0.2);">
+                Se déconnecter
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
