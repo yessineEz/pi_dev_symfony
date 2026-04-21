@@ -4,18 +4,22 @@
 
 {% block body %}
 <div class="glass-panel" style="margin-top: auto; margin-bottom: auto;">
-    <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
+    {% if error %}
+        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
 
-        {% if app.user %}
-            <div class="mb-4">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}" class="link">Logout</a>
-            </div>
-        {% else %}
+    {% if app.user %}
+        <div class="mb-4">
+            You are logged in as {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}" class="link">Logout</a>
+        </div>
+    {% else %}
+        <form method="post">
             <h1>Bienvenue</h1>
             <p class="subtitle">Connectez-vous à votre compte</p>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.5rem; padding: 0.35rem 0.75rem; border-radius: 999px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.25); width: fit-content; margin-left: auto; margin-right: auto;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span style="font-size: 0.75rem; color: #22c55e; font-weight: 500;">Protégé par 2FA</span>
+            </div>
 
             <div class="form-group">
                 <label for="username">Email</label>
@@ -38,10 +42,171 @@
             <button class="btn btn-primary mt-4" type="submit">
                 Se connecter
             </button>
+            
+            <p class="text-center mt-3" style="font-size: 0.875rem; color: var(--text-secondary);">
+                <a href="{{ path('app_forgot_password_request') }}" class="link">Mot de passe oublié ?</a>
+            </p>
+            <a href="{{ path('connect_google_start') }}" class="btn btn-secondary mt-2" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.5 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.2 12 2.2 6.9 2.2 2.8 6.3 2.8 11.4S6.9 20.6 12 20.6c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/>
+                </svg>
+                Continuer avec Google
+            </a>
             <p class="text-center mt-6" style="font-size: 0.875rem; color: var(--text-secondary);">
                 Vous n'avez pas de compte ? <a href="{{ path('app_register') }}" class="link">Inscrivez-vous</a>
             </p>
-        {% endif %}
-    </form>
+        </form>
+
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <p style="margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--text-secondary); text-align: center;">
+                Connexion par Face ID
+            </p>
+
+            <video id="faceid-video" autoplay muted playsinline style="width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #0f172a;"></video>
+            <p id="faceid-status" style="margin: 0.6rem 0 0; font-size: 0.82rem; color: var(--text-secondary); text-align: center;">
+                Entrez votre email, autorisez la caméra, puis cliquez sur "Se connecter avec Face ID".
+            </p>
+
+            <button type="button" id="faceid-btn" class="btn btn-secondary mt-2" style="width: 100%;">
+                Se connecter avec Face ID
+            </button>
+
+            <form id="faceid-login-form" method="post" action="{{ path('app_faceid_login') }}" style="display:none;">
+                <input type="hidden" name="email" id="faceid-login-email">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate_faceid') }}">
+            </form>
+        </div>
+
+    {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+(() => {
+    const emailInput = document.getElementById('username');
+    const video = document.getElementById('faceid-video');
+    const statusEl = document.getElementById('faceid-status');
+    const faceBtn = document.getElementById('faceid-btn');
+    const hiddenEmail = document.getElementById('faceid-login-email');
+    const loginForm = document.getElementById('faceid-login-form');
+    const lookupToken = '{{ csrf_token('faceid_lookup') }}';
+
+    if (!emailInput || !video || !statusEl || !faceBtn || !hiddenEmail || !loginForm || !window.faceapi) {
+        return;
+    }
+
+    let streamStarted = false;
+
+    const setStatus = (text, isError = false) => {
+        statusEl.textContent = text;
+        statusEl.style.color = isError ? '#ef4444' : 'var(--text-secondary)';
+    };
+
+    const startCamera = async () => {
+        if (streamStarted) {
+            return true;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            video.srcObject = stream;
+            streamStarted = true;
+            return true;
+        } catch (e) {
+            setStatus('Impossible d\'accéder à la caméra.', true);
+            return false;
+        }
+    };
+
+    const loadModels = async () => {
+        const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+        ]);
+    };
+
+    const getReferenceDescriptor = async (avatarDataUrl) => {
+        const img = await faceapi.fetchImage(avatarDataUrl);
+        const detection = await faceapi
+            .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+        if (!detection) {
+            throw new Error('Aucun visage détecté sur votre avatar.');
+        }
+
+        return detection.descriptor;
+    };
+
+    const getLiveDescriptor = async () => {
+        const detection = await faceapi
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+        if (!detection) {
+            throw new Error('Aucun visage détecté sur la caméra.');
+        }
+
+        return detection.descriptor;
+    };
+
+    faceBtn.addEventListener('click', async () => {
+        const email = (emailInput.value || '').trim();
+        if (!email) {
+            setStatus('Veuillez saisir votre email avant Face ID.', true);
+            return;
+        }
+
+        faceBtn.disabled = true;
+        setStatus('Initialisation Face ID...');
+
+        try {
+            await loadModels();
+
+            const cameraOk = await startCamera();
+            if (!cameraOk) {
+                faceBtn.disabled = false;
+                return;
+            }
+
+            setStatus('Récupération de votre avatar...');
+            const response = await fetch('{{ path('app_faceid_avatar') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    email,
+                    _token: lookupToken
+                }).toString()
+            });
+            const data = await response.json();
+
+            if (!response.ok || !data.ok || !data.avatarDataUrl) {
+                throw new Error(data.message || 'Face ID indisponible pour ce compte.');
+            }
+
+            setStatus('Analyse biométrique en cours...');
+            const referenceDescriptor = await getReferenceDescriptor(data.avatarDataUrl);
+            const liveDescriptor = await getLiveDescriptor();
+            const distance = faceapi.euclideanDistance(referenceDescriptor, liveDescriptor);
+
+            if (distance > 0.45) {
+                throw new Error('Visage non reconnu. Essayez avec plus de lumière et un angle frontal.');
+            }
+
+            setStatus('Visage reconnu. Connexion...');
+            hiddenEmail.value = email;
+            loginForm.submit();
+        } catch (e) {
+            setStatus(e.message || 'Échec Face ID.', true);
+            faceBtn.disabled = false;
+        }
+    });
+})();
+</script>
 {% endblock %}

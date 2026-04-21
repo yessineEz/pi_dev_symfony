@@ -32,6 +32,7 @@ class ProfileController extends AbstractController
         $user->setNom($request->request->get('nom'));
         $user->setPrenom($request->request->get('prenom'));
         $user->setEmail($request->request->get('email'));
+        $user->setTwoFactorEnabled($request->request->getBoolean('two_factor_enabled'));
 
         /** @var UploadedFile $uploadedFile */
         $uploadedFile = $request->files->get('photo');

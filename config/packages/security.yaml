@@ -18,6 +18,10 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            entry_point: form_login
+            custom_authenticators:
+                - App\Security\GoogleAuthenticator
+                - App\Security\FaceIdAuthenticator
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -35,6 +39,11 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/verify, roles: PUBLIC_ACCESS }
+        - { path: ^/logout, roles: PUBLIC_ACCESS }
+        - { path: ^/2fa, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/rh, roles: ROLE_RH }
         - { path: ^/profile, roles: ROLE_USER }

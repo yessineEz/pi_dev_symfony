@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Email envoyé{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: auto; margin-bottom: auto; text-align: center;">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); color: var(--success); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    </div>
+    <h1>Email Envoyé</h1>
+    <p class="subtitle" style="margin-bottom: 1.5rem;">
+        Si un compte correspondant à cette adresse existe, un e-mail vient d'être envoyé.
+        Il contient un lien pour réinitialiser votre mot de passe.
+    </p>
+    <p style="color: var(--text-secondary); font-size: 0.875rem;">
+        Ce lien expirera dans {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+    </p>
+
+    {# DEVELOPMENT DEBUG ONLY: Showing the link directly #}
+    {% if app.environment == 'dev' %}
+    <div style="margin-top: 1.5rem; padding: 1rem; border-radius: 8px; background: rgba(59, 130, 246, 0.1); border: 1px dashed var(--primary);">
+        <p style="margin-bottom: 0.5rem; font-weight: bold; color: var(--primary);">[Mode dev uniquement] Lien de réinitialisation :</p>
+        <p style="color: var(--primary); font-size: 0.875rem; margin: 0;">
+            Consultez votre adresse e-mail pour le lien de réinitialisation.
+        </p>
+    </div>
+    {% endif %}
+
+    <p class="text-center mt-6" style="font-size: 0.875rem; color: var(--text-secondary);">
+        Si vous ne recevez pas d'e-mail, vérifiez vos spams ou <a href="{{ path('app_forgot_password_request') }}" class="link">essayez à nouveau</a>.
+    </p>
+</div>
+{% endblock %}

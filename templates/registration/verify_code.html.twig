@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérifier votre email{% endblock %}
+
+{% block body %}
+<div class="glass-panel" style="margin-top: auto; margin-bottom: auto; max-width: 460px;">
+    <div style="text-align: center; margin-bottom: 1.25rem;">
+        <h1 style="margin-bottom: 0.3rem;">Confirmez votre inscription</h1>
+        <p class="subtitle" style="margin-bottom: 0.4rem;">
+            Un code à 6 chiffres a été envoyé à
+            <strong style="color: var(--text-primary);">{{ email }}</strong>
+        </p>
+        <p style="margin: 0; font-size: 0.82rem; color: var(--text-secondary);">
+            Expire dans {{ (expires_in_seconds / 60)|round(0, 'ceil') }} min
+        </p>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <form method="post" action="{{ path('app_register_verify_code') }}">
+        <div class="form-group">
+            <label for="code">Code de vérification</label>
+            <input
+                type="text"
+                name="code"
+                id="code"
+                class="form-control"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                placeholder="123456"
+                required
+                autofocus
+                style="text-align: center; font-size: 1.4rem; letter-spacing: 0.45rem; font-weight: 600;"
+            >
+        </div>
+
+        <button class="btn btn-primary mt-4" type="submit" style="width: 100%;">
+            Valider et créer mon compte
+        </button>
+    </form>
+
+    <form method="post" action="{{ path('app_register_verify_code_resend') }}" style="margin-top: 0.9rem;">
+        <input type="hidden" name="_token" value="{{ csrf_token('register_verify_resend') }}">
+        <button type="submit" class="btn btn-secondary" style="width: 100%;">Renvoyer le code</button>
+    </form>
+
+    <p style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+        Vous pouvez fermer cette page et revenir plus tard tant que le code n'est pas expiré.
+    </p>
+</div>
+{% endblock %}

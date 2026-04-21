@@ -5,13 +5,15 @@ namespace App\Form;
 use App\Entity\Utilisateur;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Length;
 
 class RegistrationFormType extends AbstractType
 {
@@ -30,6 +32,19 @@ class RegistrationFormType extends AbstractType
                 'label' => 'Email',
                 'attr' => ['placeholder' => 'Votre email', 'class' => 'form-control'],
             ])
+            ->add('avatar', FileType::class, [
+                'label' => 'Avatar (pour Face ID)',
+                'mapped' => false,
+                'required' => true,
+                'attr' => [
+                    'class' => 'form-control',
+                    'accept' => 'image/*',
+                ],
+                'constraints' => [
+                    new NotBlank(['message' => 'Veuillez ajouter une photo de profil.']),
+                    new Image(['maxSize' => '5M']),
+                ],
+            ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'mapped' => false,
@@ -43,15 +58,8 @@ class RegistrationFormType extends AbstractType
                     'attr' => ['placeholder' => 'Confirmer le mot de passe', 'class' => 'form-control']
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez entrer un mot de passe',
-                    ]),
-                    new Length([
-                        'min' => 6,
-                        'minMessage' => 'Votre mot de passe doit comporter au moins {{ limit }} caractères',
-                        // max length allowed by Symfony for security reasons
-                        'max' => 4096,
-                    ]),
+                    new NotBlank(['message' => 'Le mot de passe est obligatoire']),
+                    new Length(['min' => 6, 'minMessage' => 'Le mot de passe doit contenir au moins {{ limit }} caractères']),
                 ],
             ])
         ;
@@ -61,6 +69,7 @@ class RegistrationFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Utilisateur::class,
+            'validation_groups' => ['Default', 'registration'],
         ]);
     }
 }
